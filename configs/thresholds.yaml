@@ -1,0 +1,30 @@
+# JEDAI Convergence & Validation Thresholds
+
+convergence:
+  min_improvement_pct: 1.0      # Stop if improvement < 1% for patience iterations
+  patience: 3                    # Number of stall iterations before stopping
+  max_iterations: 20             # Hard cap on total iterations
+
+waveform_validation:
+  min_duty_cycle: 0.40
+  max_duty_cycle: 0.60
+  max_jitter_ps: 50.0
+  max_overshoot_pct: 15.0
+  max_undershoot_pct: 15.0
+  min_quality_score: 40          # 0-100 scale, below this waveform is rejected
+
+metric_tolerances:
+  delay_ps: 10.0                 # +/- tolerance from target
+  power_mw: 0.05
+  duty_cycle: 0.02
+  rise_time_ps: 10.0
+  fall_time_ps: 10.0
+  jitter_ps: 2.0
+
+parameter_bounds:
+  min_width_nm: 90               # Minimum transistor width
+  max_width_nm: 10000            # Maximum transistor width
+  min_length_nm: 45              # Minimum transistor length (technology node)
+  max_length_nm: 1000            # Maximum transistor length
+  min_supply_v: 0.5
+  max_supply_v: 1.2

@@ -1,0 +1,26 @@
+# JEDAI Target Metrics
+# These define the "ideal" values the optimizer tries to achieve
+
+clock_waveform:
+  frequency_mhz: 100.0
+  duty_cycle: 0.50
+  rise_time_ps: 50.0
+  fall_time_ps: 50.0
+  jitter_ps: 5.0
+  max_overshoot_pct: 5.0
+  max_undershoot_pct: 5.0
+
+simulation:
+  delay_ps: 150.0
+  dynamic_power_mw: 0.5
+  static_power_mw: 0.01
+  leakage_power_mw: 0.005
+  gain_db: 20.0
+  bandwidth_mhz: 500.0
+  phase_margin_deg: 60.0
+  slew_rate_vus: 1000.0
+
+design:
+  target_circuit: "6T_inverter_chain"
+  technology_node: "45nm"
+  supply_voltage_v: 1.0

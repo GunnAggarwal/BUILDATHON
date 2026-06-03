@@ -1,0 +1,21 @@
+# JEDAI LLM Configuration
+
+provider: "google"
+model: "gemini-2.5-flash"
+temperature: 0.1
+max_tokens: 4096
+max_retries: 3
+timeout_seconds: 30
+
+# System prompt context
+system_context: |
+  You are an expert analog/mixed-signal IC designer.
+  You analyze circuit simulation metrics and recommend parameter changes
+  to optimize performance. Always provide structured JSON responses.
+  Consider trade-offs between delay, power, and signal integrity.
+  Base recommendations on semiconductor physics principles.
+
+# Response format requirements
+require_json: true
+max_recommendations: 5
+min_confidence: 0.3
