@@ -30,8 +30,8 @@ class RunService:
         new_sim, new_waveform = svc.run(old_params, new_params, old_sim, old_waveform)
     """
 
-    def __init__(self, noise_level: float = 0.02) -> None:
-        self.sim_agent = SimulationAutomationAgent(noise_level=noise_level)
+    def __init__(self, mode: str = "synthetic", noise_level: float = 0.02) -> None:
+        self.sim_agent = SimulationAutomationAgent(mode=mode, noise_level=noise_level)
 
     def run(
         self,

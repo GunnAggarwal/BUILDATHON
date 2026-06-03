@@ -1,0 +1,99 @@
+{
+  "scenario": "weak_driver",
+  "total_iterations": 1,
+  "converged": true,
+  "stop_reason": "all_targets_met",
+  "iterations": [
+    {
+      "iteration_id": "d72024bf",
+      "iteration_number": 0,
+      "timestamp": "2026-06-03T16:32:26.155415+00:00",
+      "design_name": "TargetConfig",
+      "input_source": "weak_driver",
+      "design_params": {
+        "pmos_width_nm": 180.0,
+        "nmos_width_nm": 120.0,
+        "pmos_length_nm": 45.0,
+        "nmos_length_nm": 45.0,
+        "supply_voltage_v": 1.0,
+        "load_capacitance_ff": 10.0,
+        "num_stages": 3,
+        "finger_count": 1
+      },
+      "waveform": {
+        "frequency_mhz": 100.0,
+        "duty_cycle": 0.5,
+        "rise_time_ps": 50.0,
+        "fall_time_ps": 50.0,
+        "jitter_ps": 5.0,
+        "overshoot_pct": 2.0,
+        "undershoot_pct": 1.0,
+        "quality_score": 100.0,
+        "is_valid": true
+      },
+      "simulation": {
+        "delay_ps": 200.0,
+        "dynamic_power_mw": 0.5,
+        "static_power_mw": 0.0,
+        "leakage_power_mw": 0.0,
+        "gain_db": null,
+        "bandwidth_mhz": null,
+        "phase_margin_deg": null,
+        "slew_rate_vus": null
+      },
+      "root_cause": {
+        "summary": "All metrics are within acceptable bounds.  No significant root-cause issues detected.",
+        "suspected_causes": [],
+        "severity": "low",
+        "affected_metrics": []
+      },
+      "recommendations": [
+        {
+          "parameter": "pmos_width_nm",
+          "current_value": 180.0,
+          "recommended_value": 240.0,
+          "reason": "The current PMOS width (180nm) relative to NMOS (120nm) results in a Wp/Wn ratio of 1.5. In typical CMOS processes, hole mobility is significantly lower than electron mobility, requiring a larger PMOS width (often Wp/Wn ~2-3) to balance the rise and fall times and minimize average propagation delay. Increasing PMOS width to 240nm (Wp/Wn = 2) will strengthen the pull-up network, reducing rise time and balancing it with fall time, leading to a faster overall transition. This will improve delay but also increase dynamic power.",
+          "confidence": 0.9,
+          "expected_impact": "Significant reduction in delay (especially rise time), improved duty cycle, moderate increase in dynamic power due to increased gate capacitance."
+        },
+        {
+          "parameter": "nmos_width_nm",
+          "current_value": 120.0,
+          "recommended_value": 140.0,
+          "reason": "Increasing NMOS width boosts its drive strength, which leads to faster discharge of load capacitance and a reduced fall time. This change, combined with the PMOS width adjustment, provides a higher overall drive capability for the inverter chain, directly contributing to a lower overall propagation delay. This will also contribute to an increase in dynamic power.",
+          "confidence": 0.85,
+          "expected_impact": "Reduced delay (especially fall time), further increase in dynamic power due to increased gate capacitance."
+        },
+        {
+          "parameter": "num_stages",
+          "current_value": 3.0,
+          "recommended_value": 2.0,
+          "reason": "For an inverter chain driving a given overall load, there is an optimal number of stages to minimize total propagation delay. With the existing load, reducing the number of stages from 3 to 2 would likely result in an average fanout per stage closer to the theoretical optimum (typically 3-4). This reduces the total number of intrinsic delays contributed by each stage and can lead to a significant speed improvement. This may also reduce total silicon area.",
+          "confidence": 0.8,
+          "expected_impact": "Significant reduction in delay, potential for slight reduction or increase in dynamic power depending on optimal stage sizing, reduction in area."
+        },
+        {
+          "parameter": "pmos_length_nm",
+          "current_value": 45.0,
+          "recommended_value": 40.0,
+          "reason": "Decreasing the channel length of the PMOS transistor increases its transconductance (drive current), leading to faster charging of load capacitance and reduced rise time. This provides an additional path for speed improvement without as large an increase in input capacitance as increasing width. However, further reduction in length at 45nm can exacerbate short-channel effects, increase leakage current, and make the design more sensitive to process variations.",
+          "confidence": 0.7,
+          "expected_impact": "Reduced delay (especially rise time), minor increase in leakage power, potential increase in process variability."
+        },
+        {
+          "parameter": "nmos_length_nm",
+          "current_value": 45.0,
+          "recommended_value": 40.0,
+          "reason": "Similar to PMOS, decreasing the NMOS channel length increases its drive current, leading to faster discharge of load capacitance and reduced fall time. This complements the PMOS length reduction for a balanced speed improvement. It carries similar trade-offs regarding leakage and variability as reducing PMOS length.",
+          "confidence": 0.7,
+          "expected_impact": "Reduced delay (especially fall time), minor increase in leakage power, potential increase in process variability."
+        }
+      ],
+      "comparison": null,
+      "status": "converged",
+      "converged": true,
+      "stop_reason": "all_targets_met",
+      "notes": null
+    }
+  ]
+}

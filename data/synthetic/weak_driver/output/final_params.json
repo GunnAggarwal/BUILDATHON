@@ -1,0 +1,10 @@
+{
+  "pmos_width_nm": 180.0,
+  "nmos_width_nm": 120.0,
+  "pmos_length_nm": 45,
+  "nmos_length_nm": 45,
+  "supply_voltage_v": 1.0,
+  "load_capacitance_ff": 10.0,
+  "num_stages": 3,
+  "finger_count": 1
+}

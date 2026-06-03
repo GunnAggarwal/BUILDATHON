@@ -50,9 +50,9 @@ def generate_data(ctx: click.Context, output_dir: str | None) -> None:
     log = get_logger("cli")
     target_dir = Path(output_dir) if output_dir else SYNTHETIC_DIR
 
-    click.echo(f"🔧 Generating synthetic data in {target_dir}...")
+    click.echo(f"Generating synthetic data in {target_dir}...")
     generate_all_scenarios(output_dir=target_dir)
-    click.echo("✅ All 6 scenarios generated successfully!")
+    click.echo("All 6 scenarios generated successfully!")
 
 
 @cli.command()
@@ -78,7 +78,7 @@ def validate(
     log = get_logger("cli")
     path = Path(waveform_file)
 
-    click.echo(f"📊 Validating waveform: {path.name}")
+    click.echo(f"Validating waveform: {path.name}")
     svc = ValidationService()
     metrics = svc.validate_file(path)
 
@@ -92,8 +92,8 @@ def validate(
     click.echo(f"  Overshoot:     {metrics.overshoot_pct:.2f}%")
     click.echo(f"  Undershoot:    {metrics.undershoot_pct:.2f}%")
     click.echo(f"  Quality Score: {metrics.quality_score:.1f}/100")
-    click.echo(f"  Status:        {'✅ PASS' if metrics.is_valid else '❌ FAIL'}")
-    click.echo(f"{'─' * 50}")
+    click.echo(f"  Status:        {'PASS' if metrics.is_valid else 'FAIL'}")
+    click.echo(f"{'-' * 50}")
 
     if plot:
         from src.parsers.waveform_parser import get_waveform_parser
@@ -104,7 +104,7 @@ def validate(
         out = Path(output_dir) if output_dir else path.parent
         ensure_dir(out)
         plot_path = plot_waveform(time, voltage, metrics=metrics, save_path=out / "waveform_plot.png")
-        click.echo(f"📈 Plot saved to: {plot_path}")
+        click.echo(f"Plot saved to: {plot_path}")
 
 
 @cli.command()
@@ -115,7 +115,7 @@ def analyze(ctx: click.Context, simulation_file: str) -> None:
     from src.services.metric_service import MetricService
 
     path = Path(simulation_file)
-    click.echo(f"🔬 Analyzing: {path.name}")
+    click.echo(f"Analyzing: {path.name}")
 
     svc = MetricService()
     metrics = svc.extract_from_file(path)
@@ -139,7 +139,7 @@ def analyze(ctx: click.Context, simulation_file: str) -> None:
 
     anomalies = analysis_result.get("anomalies", [])
     if anomalies:
-        click.echo("\n⚠️  Anomalies detected:")
+        click.echo("\nAnomalies detected:")
         for a in anomalies:
             click.echo(f"   • {a}")
 
@@ -157,6 +157,12 @@ def analyze(ctx: click.Context, simulation_file: str) -> None:
 )
 @click.option("--max-iterations", "-n", type=int, default=None, help="Max iterations")
 @click.option("--no-llm", is_flag=True, help="Disable LLM, use rule-based only")
+@click.option(
+    "--mode",
+    type=click.Choice(["synthetic", "cadence"]),
+    default="synthetic",
+    help="Simulation mode: synthetic math or real Cadence Ocean script",
+)
 @click.option("--db-path", type=click.Path(), default=None, help="Database path")
 @click.pass_context
 def run_pipeline(
@@ -164,6 +170,7 @@ def run_pipeline(
     scenario: str,
     max_iterations: int | None,
     no_llm: bool,
+    mode: str,
     db_path: str | None,
 ) -> None:
     """Run the full optimization loop on a scenario."""
@@ -172,8 +179,9 @@ def run_pipeline(
     from src.core.constants import DEFAULT_TARGETS_PATH, DEFAULT_THRESHOLDS_PATH, DEFAULT_LLM_CONFIG_PATH
     from src.core.schemas import TargetConfig, ThresholdConfig, LLMConfig
 
-    click.echo(f"🚀 Starting JEDAI optimization loop")
+    click.echo(f"Starting JEDAI optimization loop")
     click.echo(f"   Scenario:    {scenario}")
+    click.echo(f"   Mode:        {mode}")
     click.echo(f"   Max Iter:    {max_iterations or 'default (20)'}")
     click.echo(f"   LLM:         {'disabled' if no_llm else 'enabled'}")
     click.echo()
@@ -202,6 +210,7 @@ def run_pipeline(
         scenario=scenario,
         max_iterations=max_iterations,
         use_llm=not no_llm,
+        simulation_mode=mode,
         db_path=Path(db_path) if db_path else None,
         targets=targets,
         thresholds=thresholds,
@@ -212,11 +221,11 @@ def run_pipeline(
     state = orch.run()
 
     # Print summary
-    click.echo(f"\n{'═' * 50}")
+    click.echo(f"\n{'=' * 50}")
     click.echo(f"  OPTIMIZATION COMPLETE")
-    click.echo(f"{'═' * 50}")
+    click.echo(f"{'=' * 50}")
     click.echo(f"  Iterations:  {state.iteration_count}")
-    click.echo(f"  Converged:   {'✅ Yes' if state.converged else '❌ No'}")
+    click.echo(f"  Converged:   {'Yes' if state.converged else 'No'}")
     click.echo(f"  Reason:      {state.stop_reason or 'N/A'}")
 
     if state.history:
@@ -225,10 +234,10 @@ def run_pipeline(
         if first.simulation and last.simulation:
             delay_change = last.simulation.delay_ps - first.simulation.delay_ps
             power_change = last.simulation.total_power_mw - first.simulation.total_power_mw
-            click.echo(f"  Delay:       {first.simulation.delay_ps:.1f} → {last.simulation.delay_ps:.1f} ps ({delay_change:+.1f})")
-            click.echo(f"  Power:       {first.simulation.total_power_mw:.3f} → {last.simulation.total_power_mw:.3f} mW ({power_change:+.3f})")
+            click.echo(f"  Delay:       {first.simulation.delay_ps:.1f} -> {last.simulation.delay_ps:.1f} ps ({delay_change:+.1f})")
+            click.echo(f"  Power:       {first.simulation.total_power_mw:.3f} -> {last.simulation.total_power_mw:.3f} mW ({power_change:+.3f})")
 
-    click.echo(f"{'═' * 50}")
+    click.echo(f"{'=' * 50}")
 
 
 @cli.command()

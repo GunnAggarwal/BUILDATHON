@@ -1,0 +1,32 @@
+; JEDAI Target Ocean Script Template
+; 
+; This script loads design variables written by JEDAI, runs the simulation,
+; and exports the metrics to CSV format.
+
+; 1. Setup the design and simulator
+simulator('spectre)
+design("jedai_lib" "6T_inverter_chain" "schematic")
+resultsDir("./simulation_results")
+
+; 2. Load the JEDAI-injected parameters
+load("design_vars.ocn")
+
+; 3. Setup the analysis (e.g. transient)
+analysis('tran ?stop "10n" ?step "1p")
+
+; 4. Run the simulation
+run()
+
+; 5. Extract metrics using calculator expressions
+delay_ps = delay(VT("/in") 0.5 1 "falling" VT("/out") 0.5 1 "falling") * 1e12
+dynamic_power_mw = average(IT("/V0/PLUS") * VT("/V0/PLUS")) * 1e3
+; ... add other metrics ...
+
+; 6. Export to CSV for JEDAI parser
+out_port = outfile("simulation_results.csv" "w")
+fprintf(out_port "delay_ps,dynamic_power_mw\n")
+fprintf(out_port "%f,%f\n" delay_ps dynamic_power_mw)
+close(out_port)
+
+; Exit Ocean cleanly
+exit()

@@ -724,32 +724,7 @@ ALL_SCENARIOS = [
 ]
 
 
-@click.command("generate-dummy-data")
-@click.option(
-    "--output-dir",
-    type=click.Path(file_okay=False),
-    default=None,
-    help="Override output directory (default: data/synthetic/).",
-)
-@click.option(
-    "--scenario",
-    type=click.Choice(
-        ["all", "perfect_clock", "jittery_clock", "weak_driver",
-         "power_heavy", "tradeoff_case", "near_convergence"],
-        case_sensitive=False,
-    ),
-    default="all",
-    help="Generate a specific scenario or all.",
-)
-def generate_dummy_data(output_dir: str | None, scenario: str) -> None:
-    """Generate synthetic IC test data for the JEDAI pipeline.
-
-    Creates 6 realistic scenarios under data/synthetic/, each with
-    waveform JSON, simulation CSV, design parameters, and iteration
-    history files.
-    """
-    base_dir = Path(output_dir) if output_dir else SYNTHETIC_DIR
-
+def generate_all_scenarios(output_dir: Path, scenario: str = "all") -> None:
     scenario_map: dict[str, Any] = {
         "perfect_clock": _scenario_perfect_clock,
         "jittery_clock": _scenario_jittery_clock,
@@ -764,13 +739,13 @@ def generate_dummy_data(output_dir: str | None, scenario: str) -> None:
     else:
         to_generate = [(scenario, scenario_map[scenario])]
 
-    click.echo(f"Generating {len(to_generate)} scenario(s) in {base_dir}")
+    click.echo(f"Generating {len(to_generate)} scenario(s) in {output_dir}")
 
     for name, builder_fn in to_generate:
         click.echo(f"  → {name} ...", nl=False)
 
         data = builder_fn()
-        scenario_dir = ensure_dir(base_dir / data["name"])
+        scenario_dir = ensure_dir(output_dir / data["name"])
 
         # 1. waveform.json
         waveform_data: WaveformData = data["waveform_data"]
@@ -800,7 +775,32 @@ def generate_dummy_data(output_dir: str | None, scenario: str) -> None:
             history_entries=len(history),
         )
 
-    click.echo(f"\n✓ All done — {len(to_generate)} scenario(s) written to {base_dir}")
+@click.command("generate-dummy-data")
+@click.option(
+    "--output-dir",
+    type=click.Path(file_okay=False),
+    default=None,
+    help="Override output directory (default: data/synthetic/).",
+)
+@click.option(
+    "--scenario",
+    type=click.Choice(
+        ["all", "perfect_clock", "jittery_clock", "weak_driver",
+         "power_heavy", "tradeoff_case", "near_convergence"],
+        case_sensitive=False,
+    ),
+    default="all",
+    help="Generate a specific scenario or all.",
+)
+def generate_dummy_data(output_dir: str | None, scenario: str) -> None:
+    """Generate synthetic IC test data for the JEDAI pipeline.
+
+    Creates 6 realistic scenarios under data/synthetic/, each with
+    waveform JSON, simulation CSV, design parameters, and iteration
+    history files.
+    """
+    base_dir = Path(output_dir) if output_dir else SYNTHETIC_DIR
+    generate_all_scenarios(base_dir, scenario)
 
 
 # Allow running directly: python -m src.cli.generate_dummy_data

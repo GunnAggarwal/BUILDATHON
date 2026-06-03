@@ -53,6 +53,7 @@ class Orchestrator:
         scenario: str = "default",
         max_iterations: int | None = None,
         use_llm: bool = True,
+        simulation_mode: str = "synthetic",
         db_path: Path | None = None,
         targets: TargetConfig | None = None,
         thresholds: ThresholdConfig | None = None,
@@ -70,6 +71,7 @@ class Orchestrator:
             input_dir=SYNTHETIC_DIR / scenario,
             output_dir=SYNTHETIC_DIR / scenario / "output",
         )
+        self.state.simulation_mode = simulation_mode
 
         if max_iterations is not None:
             self.state.thresholds.max_iterations = max_iterations
@@ -80,7 +82,7 @@ class Orchestrator:
         self.recommendation_svc = RecommendationService(
             targets=self.state.targets,
             llm_config=self.state.llm_config,
-            api_key=os.getenv("GEMINI_API_KEY"),
+            api_key=os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"),
         )
         self.comparison_svc = ComparisonService(targets=self.state.targets)
         self.convergence_svc = ConvergenceService(
@@ -88,7 +90,7 @@ class Orchestrator:
             targets=self.state.targets,
         )
         self.execution_agent = ExecutionAgent()
-        self.run_svc = RunService()
+        self.run_svc = RunService(mode=simulation_mode)
         self.memory = MemoryAgent(db_path=self.state.db_path)
 
     def run(self) -> PipelineState:

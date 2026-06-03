@@ -240,18 +240,9 @@ def sample_waveform_json(tmp_path: Path, good_clock_arrays) -> Path:
 @pytest.fixture
 def sample_simulation_csv(tmp_path: Path) -> Path:
     """Create a temporary simulation results CSV file."""
-    csv_content = """metric,value
-delay_ps,150.0
-dynamic_power_mw,0.5
-static_power_mw,0.01
-leakage_power_mw,0.005
-gain_db,20.0
-bandwidth_mhz,500.0
-phase_margin_deg,60.0
-slew_rate_vus,1000.0
-"""
+    csv_content = "delay_ps,dynamic_power_mw,static_power_mw,leakage_power_mw,gain_db,bandwidth_mhz,phase_margin_deg,slew_rate_vus\n150.0,0.5,0.01,0.005,20.0,500.0,60.0,1000.0\n"
     path = tmp_path / "simulation_results.csv"
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         f.write(csv_content)
     return path
 

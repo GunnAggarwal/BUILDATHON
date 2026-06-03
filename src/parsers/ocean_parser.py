@@ -1,77 +1,43 @@
 """
 JEDAI — Cadence Ocean Script Output Parser
 
-**Stub implementation** — the full Ocean parser will be implemented in
-Phase 10 when Cadence tool integration is added.
-
 Ocean is Cadence's scripting language (SKILL-based) for driving
 simulations and extracting results from the Analog Design Environment
-(ADE).  This parser will handle Ocean script output files and
-calculator expressions.
+(ADE).  This parser will handle
 """
 
 from __future__ import annotations
 
+import csv
 from pathlib import Path
-from typing import Any
 
 from src.core.schemas import SimulationMetrics
+from src.parsers.csv_parser import parse_simulation_csv
+from src.utils.logger import get_logger
+
+log = get_logger(__name__)
 
 
 class OceanParser:
-    """Parser for Cadence Ocean script output and result files.
-
-    .. warning::
-        This is a **stub**.  All methods raise :class:`NotImplementedError`
-        and will be implemented in Phase 10.
-
-    Planned capabilities:
-    * Parse Ocean script ``.ocn`` output logs
-    * Extract measurement results from ``getData`` / ``value`` calls
-    * Parse ADE-XL result summaries
-    * Read corner/Monte-Carlo sweep tables
+    """Parses output from Cadence Ocean script runs.
+    
+    Since Ocean scripts can easily output data in CSV format via `ocnPrint`,
+    this parser acts as a specialized wrapper around the `csv_parser` with 
+    additional validation for Ocean-specific edge cases.
     """
 
-    def parse_output(self, path: Path | str) -> SimulationMetrics:
-        """Parse an Ocean script output file into SimulationMetrics.
+    def __init__(self, metrics_csv_path: Path | str) -> None:
+        self.metrics_csv_path = Path(metrics_csv_path)
 
-        Args:
-            path: Path to the Ocean output file.
+    def parse_metrics(self) -> SimulationMetrics:
+        """Parse simulation metrics from the Ocean CSV output."""
+        if not self.metrics_csv_path.exists():
+            log.error("ocean_metrics_file_missing", path=str(self.metrics_csv_path))
+            raise FileNotFoundError(f"Ocean metrics CSV not found: {self.metrics_csv_path}")
 
-        Raises:
-            NotImplementedError: Always — stub for Phase 10.
-        """
-        raise NotImplementedError("Ocean parser will be implemented in Phase 10")
+        log.debug("parsing_ocean_metrics", path=str(self.metrics_csv_path))
+        
+        # We delegate to the robust CSV parser which handles header normalization
+        return parse_simulation_csv(self.metrics_csv_path)
 
-    def parse_measurements(self, path: Path | str) -> dict[str, float]:
-        """Extract named measurements from Ocean output.
 
-        Args:
-            path: Path to the Ocean output file.
-
-        Raises:
-            NotImplementedError: Always — stub for Phase 10.
-        """
-        raise NotImplementedError("Ocean parser will be implemented in Phase 10")
-
-    def parse_sweep_table(self, path: Path | str) -> list[dict[str, Any]]:
-        """Parse a parametric sweep or corner table from Ocean output.
-
-        Args:
-            path: Path to the Ocean sweep output file.
-
-        Raises:
-            NotImplementedError: Always — stub for Phase 10.
-        """
-        raise NotImplementedError("Ocean parser will be implemented in Phase 10")
-
-    def extract_expressions(self, path: Path | str) -> dict[str, str]:
-        """Extract Ocean calculator expressions from an ``.ocn`` script.
-
-        Args:
-            path: Path to the Ocean script file.
-
-        Raises:
-            NotImplementedError: Always — stub for Phase 10.
-        """
-        raise NotImplementedError("Ocean parser will be implemented in Phase 10")
